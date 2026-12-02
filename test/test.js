@@ -49,6 +49,20 @@ describe('createError(status)', function () {
 
       assert.strictEqual(httpError, nativeError)
     })
+
+    it('should ignore "__proto__" in properties', function () {
+      var props = JSON.parse('{"__proto__": {"polluted": true}, "custom": 1}')
+      var httpError = createError(400, 'bad request', props)
+
+      assert.strictEqual(httpError.status, 400)
+      assert.strictEqual(httpError.custom, 1)
+
+      assert(httpError instanceof Error)
+      assert(httpError instanceof createError.HttpError)
+      assert(createError.isHttpError(httpError))
+
+      assert.strictEqual({}.polluted, undefined)
+    })
   })
 
   describe('when status 300', function () {
