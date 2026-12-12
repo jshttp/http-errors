@@ -453,3 +453,47 @@ describe('HTTP Errors', function () {
     assert(Error.isError(new createError['500']()))
   })
 })
+
+describe('property enumerability', function () {
+  var coreProperties = ['message', 'name', 'status', 'statusCode', 'expose']
+
+  function assertNonEnumerable (err) {
+    coreProperties.forEach(function (key) {
+      assert.strictEqual(Object.prototype.propertyIsEnumerable.call(err, key), false, key + ' should be non-enumerable')
+    })
+  }
+
+  it('should serialize identically across creation styles', function () {
+    assert.strictEqual(JSON.stringify(createError('Message 1.')), '{}')
+    assert.strictEqual(JSON.stringify(createError(new Error('Message 2.'))), '{}')
+    assert.strictEqual(JSON.stringify(createError(404)), '{}')
+    assert.strictEqual(JSON.stringify(createError(500)), '{}')
+    assert.strictEqual(JSON.stringify(new createError.NotFound()), '{}')
+  })
+
+  it('should not enumerate core properties', function () {
+    var errs = [
+      createError('msg'),
+      createError(new Error('msg')),
+      createError(404),
+      createError(500),
+      new createError.NotFound(),
+      new createError.InternalServerError()
+    ]
+    errs.forEach(assertNonEnumerable)
+  })
+
+  it('should keep custom properties enumerable', function () {
+    var err = createError(404, { custom: 1 })
+    assert.strictEqual(err.custom, 1)
+    assert.strictEqual(JSON.stringify(err), '{"custom":1}')
+  })
+
+  it('should still allow writing core properties', function () {
+    var err = createError(404)
+    err.status = 403
+    err.message = 'Changed'
+    assert.strictEqual(err.status, 403)
+    assert.strictEqual(err.message, 'Changed')
+  })
+})

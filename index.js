@@ -91,8 +91,9 @@ function createError () {
 
   if (!HttpError || !(err instanceof HttpError) || err.status !== status) {
     // add properties to generic error
-    err.expose = status < 500
-    err.status = err.statusCode = status
+    setErrorProperty(err, 'expose', status < 500)
+    setErrorProperty(err, 'status', status)
+    setErrorProperty(err, 'statusCode', status)
   }
 
   for (var key in props) {
@@ -140,7 +141,7 @@ function createClientErrorConstructor (HttpError, name, code) {
 
     // redefine the error message
     Object.defineProperty(err, 'message', {
-      enumerable: true,
+      enumerable: false,
       configurable: true,
       value: msg,
       writable: true
@@ -160,9 +161,9 @@ function createClientErrorConstructor (HttpError, name, code) {
   inherits(ClientError, HttpError)
   nameFunc(ClientError, className)
 
-  ClientError.prototype.status = code
-  ClientError.prototype.statusCode = code
-  ClientError.prototype.expose = true
+  setErrorProperty(ClientError.prototype, 'status', code)
+  setErrorProperty(ClientError.prototype, 'statusCode', code)
+  setErrorProperty(ClientError.prototype, 'expose', true)
 
   return ClientError
 }
@@ -209,7 +210,7 @@ function createServerErrorConstructor (HttpError, name, code) {
 
     // redefine the error message
     Object.defineProperty(err, 'message', {
-      enumerable: true,
+      enumerable: false,
       configurable: true,
       value: msg,
       writable: true
@@ -229,11 +230,26 @@ function createServerErrorConstructor (HttpError, name, code) {
   inherits(ServerError, HttpError)
   nameFunc(ServerError, className)
 
-  ServerError.prototype.status = code
-  ServerError.prototype.statusCode = code
-  ServerError.prototype.expose = false
+  setErrorProperty(ServerError.prototype, 'status', code)
+  setErrorProperty(ServerError.prototype, 'statusCode', code)
+  setErrorProperty(ServerError.prototype, 'expose', false)
 
   return ServerError
+}
+
+/**
+ * Set a property on the object as non-enumerable, matching how the
+ * properties of a native Error object behave (see #49).
+ * @private
+ */
+
+function setErrorProperty (obj, key, value) {
+  Object.defineProperty(obj, key, {
+    configurable: true,
+    enumerable: false,
+    value: value,
+    writable: true
+  })
 }
 
 /**
