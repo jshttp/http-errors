@@ -82,7 +82,16 @@ fs.readFile('foo.txt', function (err, buf) {
 })
 ```
 
-- `status` - the status code as a number
+If the given error already has a status code, its `status` (or `statusCode`)
+takes precedence over the supplied status argument. For example:
+
+```js
+var original = createError(402)
+var extended = createError(500, original)
+// extended === original, and extended.statusCode === 402
+```
+
+- `status` - the status code as a number, used if the error has no status code
 - `error` - the error object to extend
 - `properties` - custom properties to attach to the object
 
