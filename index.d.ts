@@ -31,7 +31,7 @@ declare namespace createHttpError {
 
     type NamedConstructors =
         & {
-            HttpError: HttpErrorConstructor;
+            HttpError: abstract new (msg?: string) => HttpError;
         }
         & Record<"BadRequest" | "400", HttpErrorConstructor<400>>
         & Record<"Unauthorized" | "401", HttpErrorConstructor<401>>
@@ -73,5 +73,5 @@ declare namespace createHttpError {
         & Record<"LoopDetected" | "508", HttpErrorConstructor<508>>
         & Record<"BandwidthLimitExceeded" | "509", HttpErrorConstructor<509>>
         & Record<"NotExtended" | "510", HttpErrorConstructor<510>>
-        & Record<"NetworkAuthenticationRequire" | "511", HttpErrorConstructor<511>>;
+        & Record<"NetworkAuthenticationRequired" | "511", HttpErrorConstructor<511>>;
 }
